@@ -1,0 +1,36 @@
+flowchart TB
+  subgraph App["Spring Boot App"]
+    direction TB
+    ClientHTTP["HTTP Client(s)\n(browser, curl, mobile)"]
+    Controller["ChatController\nREST Controller"]
+    ChatClientFacade["ChatClient (Spring AI facade)"]
+    PromptModel["ChatPrompt / ChatMessage"]
+    Adapter["OpenAIChatModel (adapter)"]
+    HttpClient["HTTP Client\n(WebClient)"]
+    Config["Configuration\napplication.properties / env"]
+    Observability["Logging / Metrics / Tracing\n(ExchangeFilter, Micrometer)"]
+    Secrets["Secrets / Env\nOPENAI_API_KEY / Secret Manager"]
+    LocalServices["Optional: Function Handlers\n(local functions / tools)"]
+  end
+
+  Network["Network / OpenAI API"]
+  Proxy["Optional Proxy / Mitm / NGROK"]
+
+  ClientHTTP -->|GET /api/chat?message=...| Controller
+  Controller -->|invoke ChatClient| ChatClientFacade
+  ChatClientFacade -->|builds messages| PromptModel
+  PromptModel --> Adapter
+  ChatClientFacade --> Adapter
+  Adapter -->|serialize JSON| HttpClient
+  HttpClient -->|POST /v1/chat/completions\nAuthorization: Bearer <KEY>| Network
+  Network -->|JSON response| HttpClient
+  HttpClient --> Adapter
+  Adapter --> ChatClientFacade
+  ChatClientFacade --> Controller
+  Controller --> ClientHTTP
+  Config -.-> Adapter
+  Secrets -.-> HttpClient
+  Observability -.-> HttpClient
+  Observability -.-> ChatClientFacade
+  LocalServices -->|function results| ChatClientFacade
+  Proxy --> Network

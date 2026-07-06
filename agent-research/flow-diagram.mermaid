@@ -1,0 +1,66 @@
+classDiagram
+  direction TB
+
+  class ChatController {
+    - ChatClient chatClient
+    + ChatController(ChatClient.Builder)
+    + String chat(String message)
+  }
+
+  class ChatClient {
+    <<facade>>
+    + ChatClient prompt(String|ChatPrompt)
+    + ChatResponse call()
+    + Flux<ChatEvent> stream()
+  }
+
+  class ChatClientBuilder {
+    + ChatClient build()
+    + ChatClient.Builder model(String)
+    + ChatClient.Builder temperature(double)
+  }
+
+  class ChatPrompt {
+    - List~ChatMessage~ messages
+    + static ChatPrompt of(ChatMessage...)
+    + addMessage(ChatMessage)
+  }
+
+  class ChatMessage {
+    - String role
+    - String content
+    - String name
+    + ChatMessage(String role, String content)
+  }
+
+  class ChatResponse {
+    - List~Choice~ choices
+    + ChatMessage firstMessage()
+    + String content()
+  }
+
+  class OpenAIChatModel {
+    <<adapter>>
+    - WebClient webClient
+    + ChatResponse execute(ChatPrompt prompt, ChatModelOptions opts)
+    + Flux<ChatEvent> executeStreaming(...)
+  }
+
+  class WebClient {
+    + Response exchange(Request)
+  }
+
+  class ChatModelOptions {
+    - String model
+    - Double temperature
+    - Integer maxTokens
+  }
+
+  ChatController --> ChatClient
+  ChatClient ..> ChatClientBuilder : uses
+  ChatClient --> ChatPrompt
+  ChatPrompt --> ChatMessage
+  ChatClient --> OpenAIChatModel : delegates
+  OpenAIChatModel --> WebClient
+  ChatResponse --> ChatMessage
+  ChatClient --> ChatResponse

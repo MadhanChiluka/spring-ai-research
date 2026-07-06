@@ -1,0 +1,34 @@
+{
+  "mcpServers":{
+    "spring-ai-mcp": {
+      "command": "C:\\Program Files\\Java\\jdk-25.0.3\\bin\\java",
+      "args": [
+        "-jar",
+        "D:\\Tech\\AI Agents\\mcpserverstdio\\target\\mcpserverstdio-0.0.1-SNAPSHOT.jar"
+      ]
+    },
+    "filesystem" : {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "D:\\Tech\\AI Agents\\mcp-filesystem-test"
+      ]
+    },
+    "github": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "GITHUB_PERSONAL_ACCESS_TOKEN",
+        "ghcr.io/github/github-mcp-server"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "<TOKEN?"  }
+    }
+  }
+}

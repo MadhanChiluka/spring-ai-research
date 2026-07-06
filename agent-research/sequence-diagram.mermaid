@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant User as Client
+  participant Controller as ChatController
+  participant ClientFacade as ChatClient
+  participant Prompt as ChatPrompt/ChatMessage
+  participant Adapter as OpenAIChatModel
+  participant HTTP as WebClient
+  participant OpenAI as OpenAI API
+
+  User->>Controller: GET /api/chat?message="Hello"
+  Controller->>ClientFacade: prompt("Hello").call()
+  ClientFacade->>Prompt: build messages [{role:"user", content:"Hello"}]
+  ClientFacade->>Adapter: execute(prompt, options)
+  Adapter->>HTTP: POST /v1/chat/completions (JSON + Authorization)
+  HTTP->>OpenAI: HTTP POST
+  OpenAI-->>HTTP: 200 OK (JSON response)
+  HTTP-->>Adapter: parsed JSON -> ChatResponse
+  Adapter-->>ClientFacade: ChatResponse
+  ClientFacade-->>Controller: ChatResponse.content()
+  Controller-->>User: 200 OK "Hi! How can I help?"
